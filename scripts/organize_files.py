@@ -351,7 +351,7 @@ def scan_and_group(kb: Path) -> dict:
     return groups
 
 
-def build_archive_plan(groups: dict, min_versions: int = 4, kb_root: Path = KB) -> list:
+def build_archive_plan(groups: dict, min_versions: int = 4, kb_root: Path = None) -> list:
     """构建归档计划"""
     plan = []
     for dir_path, base_groups in groups.items():
@@ -468,9 +468,9 @@ def cmd_health(kb: Path):
                 with open(abs_path, 'r', encoding='utf-8') as f:
                     content = f.read(4096)
                 if content.startswith('---'):
-                    parts = content.split('---', 2)
-                    if len(parts) >= 3:
-                        meta = yaml.safe_load(parts[1]) or {}
+                    m = re.match(r'^---[\r\n]+(.*?)[\r\n]+---', content, re.DOTALL)
+                    if m:
+                        meta = yaml.safe_load(m.group(1)) or {}
                         source_path = meta.get('source_path', '')
                         with_frontmatter += 1
             except Exception:
@@ -529,7 +529,7 @@ def cmd_health(kb: Path):
         print(f'  {d:<30} {c:>4}  {bar}')
 
     # 5. 散落文件
-    moves = build_plan(files)
+    moves = build_plan(files, kb)
     scattered = [m for m in moves if m[2] != '隔离']
     print(f'\n📌 待整理文件')
     print(f'  {"─" * 50}')
@@ -623,9 +623,9 @@ def cmd_dedup(kb: Path):
                 with open(abs_path, 'r', encoding='utf-8') as f:
                     content = f.read(4096)
                 if content.startswith('---'):
-                    parts = content.split('---', 2)
-                    if len(parts) >= 3:
-                        meta = yaml.safe_load(parts[1]) or {}
+                    m = re.match(r'^---[\r\n]+(.*?)[\r\n]+---', content, re.DOTALL)
+                    if m:
+                        meta = yaml.safe_load(m.group(1)) or {}
                         sp = meta.get('source_path', '')
                         if sp:
                             source_map[sp].append(abs_path)

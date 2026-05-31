@@ -25,10 +25,10 @@ def parse_frontmatter(filepath: str) -> dict:
             content = f.read(4096)  # 只读前4KB，Frontmatter 一般在最前面
         if not content.startswith('---'):
             return {}
-        parts = content.split('---', 2)
-        if len(parts) < 3:
+        m = re.match(r'^---[\r\n]+(.*?)[\r\n]+---', content, re.DOTALL)
+        if not m:
             return {}
-        return yaml.safe_load(parts[1]) or {}
+        return yaml.safe_load(m.group(1)) or {}
     except Exception:
         return {}
 
